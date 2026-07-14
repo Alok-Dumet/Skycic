@@ -1,0 +1,41 @@
+import os
+import pickle
+import pandas as pd
+
+
+                                                                                                        #All keys resolve under the repo's data/ tree
+STORE_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
+def _path(key):
+    full = os.path.normpath(os.path.join(STORE_DIR, key))
+    if not full.startswith(STORE_DIR + os.sep):                                                         #reject keys that escape the data/ tree (protection in case "../secrets")
+        raise ValueError(f"key escapes storage root: {key}")
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    return full
+
+
+def save(key, data):
+    path = _path(key)
+    if key.endswith(".parquet"):
+        data.to_parquet(path)
+    elif key.endswith(".csv"):
+        data.to_csv(path, index=False)
+    elif key.endswith(".pkl"):
+        with open(path, "wb") as file:
+            pickle.dump(data, file)
+    else:
+        raise ValueError(f"unsupported extension for save: {key}")
+
+
+def load(key):
+    path = _path(key)
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"no object stored at key: {key}")
+    if key.endswith(".parquet"):
+        return pd.read_parquet(path)
+    elif key.endswith(".csv"):
+        return pd.read_csv(path)
+    elif key.endswith(".pkl"):
+        with open(path, "rb") as file:
+            return pickle.load(file)
+    else:
+        raise ValueError(f"unsupported extension for load: {key}")

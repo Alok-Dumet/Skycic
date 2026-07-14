@@ -3,8 +3,8 @@ import pickle
 import pandas as pd
 
 
-                                                                                                        #All keys resolve under the repo's data/ tree
-STORE_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
+                                                                                                        #all keys resolve under the repo's data/ tree
+STORE_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
 def _path(key):
     full = os.path.normpath(os.path.join(STORE_DIR, key))
     if not full.startswith(STORE_DIR + os.sep):                                                         #reject keys that escape the data/ tree (protection in case "../secrets")
@@ -13,7 +13,7 @@ def _path(key):
     return full
 
 
-def save(key, data):
+def save(key, data):                                                                                    #saves dataframe "data" as a parquet/csv/pkl file at path "path" within the data directory
     path = _path(key)
     if key.endswith(".parquet"):
         data.to_parquet(path)
@@ -26,7 +26,7 @@ def save(key, data):
         raise ValueError(f"unsupported extension for save: {key}")
 
 
-def load(key):
+def load(key):                                                                                          #returns a dataframe loaded from a parquet/csv/pkl file located at path "path" within the data folder
     path = _path(key)
     if not os.path.exists(path):
         raise FileNotFoundError(f"no object stored at key: {key}")

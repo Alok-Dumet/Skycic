@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets / config
+.env
+*.env
+credentials.json
+*.pem
+
+# Data (don't commit large BTS CSVs or OpenSky snapshots)
+data/
+*.csv
+*.parquet
+*.json.gz
+
+# ML artifacts
+*.pkl
+ml/model.pkl
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+
+# Docker
+*.pid
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Dev
+plan.md

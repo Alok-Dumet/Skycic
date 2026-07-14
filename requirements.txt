@@ -1,0 +1,30 @@
+# Data processing
+pandas
+numpy
+
+# Modeling
+scikit-learn
+xgboost
+matplotlib
+
+# Serving
+fastapi
+uvicorn[standard]
+pydantic
+
+# Interface
+streamlit
+pydeck
+
+# AWS / storage
+boto3
+
+# Ingestion / HTTP
+requests
+
+# Config
+python-dotenv
+
+# Dev / testing
+pytest
+ruff

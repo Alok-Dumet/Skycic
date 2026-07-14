@@ -5,12 +5,19 @@ distilled from the full menu in `bts-columns.md` per the feature strategy in `pl
 Governing rule: **only columns knowable *before* the flight departs** may be features.
 
 Column names below are the **exact headers in the CSV download** (BTS snake_case, e.g.
-`ARR_DELAY_NEW`), which differ from the TranStats display names in `bts-columns.md`
-(e.g. `ArrDelayMinutes`). Use these names in `bts_loader.py`.
+`ARR_DELAY_NEW`), which differ from the display names in the BTS picker / `bts-columns.md`
+(e.g. `ArrDelayMinutes`). Use these CSV names in `feature_engineering.py`.
+
+**Picker → CSV name gotchas** (check the *left* name in the BTS picker, get the *right* name in the file):
+- `Operating_Airline` → `OP_UNIQUE_CARRIER` (the "Unique Carrier Code" — the carrier, e.g. AA/DL/UA)
+- `ArrDelayMinutes` → `ARR_DELAY_NEW` (early = 0). **Not** `ArrDelay` → `ARR_DELAY`, which is signed.
+- `ArrDel15` → `ARR_DEL15`
+- `FlightDate` → `FL_DATE`
 
 ## Features (pre-flight, safe)
 | CSV column | Description | Role |
 |---|---|---|
+| YEAR | Year | long-term trend |
 | MONTH | Month (1–12) | seasonality |
 | DAY_OF_WEEK | Day of week (1–7) | weekday pattern |
 | CRS_DEP_TIME | Scheduled departure time (local, hhmm) | time of day |
@@ -23,6 +30,9 @@ Column names below are the **exact headers in the CSV download** (BTS snake_case
 | DISTANCE | Distance between airports, miles | route length |
 | DISTANCE_GROUP | Distance interval (250-mile bins) | route length (binned) |
 | CRS_ELAPSED_TIME | Scheduled elapsed time, minutes | route length |
+
+> `FL_DATE` (flight date) is not pulled yet — it's needed later for the derived congestion
+> features, so **re-download with it checked before building them.**
 
 **Derived (computed, not pulled):**
 | Column | Description |

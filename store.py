@@ -26,6 +26,10 @@ def save(key, data):                                                            
         raise ValueError(f"unsupported extension for save: {key}")
 
 
+def exists(key):                                                                                        #True if something is already stored at this key
+    return os.path.exists(_path(key))
+
+
 def load(key):                                                                                          #returns a dataframe loaded from a parquet/csv/pkl file located at path "path" within the data folder
     path = _path(key)
     if not os.path.exists(path):

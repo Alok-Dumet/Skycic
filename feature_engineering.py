@@ -1,3 +1,4 @@
+import glob
 import os
 import pandas as pd
 
@@ -6,9 +7,7 @@ import store
 CURR_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.normpath(os.path.join(CURR_DIR, "data"))
 
-CSV = "May2026.csv"
-
-FEATURES = ["MONTH", "DAY_OF_WEEK", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_DEP_TIME", "DEP_TIME_BLK", "CRS_ARR_TIME", "ARR_TIME_BLK", "CRS_ELAPSED_TIME", "DISTANCE", "DISTANCE_GROUP"]
+FEATURES = ["YEAR", "MONTH", "DAY_OF_WEEK", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_DEP_TIME", "DEP_TIME_BLK", "CRS_ARR_TIME", "ARR_TIME_BLK", "CRS_ELAPSED_TIME", "DISTANCE", "DISTANCE_GROUP"]
 
 LABELS = ["ARR_DEL15","ARR_DELAY_NEW"]                                                          #ARR_DEL15 is a yes or no for 15+ minutes delayed. ARR_DELAY_NEW is how many minutes delayed
 
@@ -23,16 +22,27 @@ def split_features_labels(df):
     return X, y
 
 
+def process_one(path):
+    frame = pd.read_csv(path, usecols=FEATURES + LABELS + FLAGS)
+    X, y = split_features_labels(frame)
+    return X, y
+
+
 if __name__ == "__main__":
-    df = pd.read_csv(os.path.join(DATA_DIR, CSV), usecols=FEATURES + LABELS + FLAGS)
-    print(f"loaded: {df.shape}")
+    csvs = sorted(glob.glob(os.path.join(DATA_DIR, "*.csv")))
+    if not csvs:
+        raise SystemExit(f"no CSVs found in {DATA_DIR}")
 
-    X, y = split_features_labels(df)
-    print(f"features: {X.shape}, labels: {y.shape}")
-    print(X.head())
-    print(y.head())
+    for path in csvs:
+        stem = os.path.splitext(os.path.basename(path))[0]
+        feat_key = f"processed/{stem}_features.parquet"
+        label_key = f"processed/{stem}_labels.parquet"
 
-    stem = os.path.splitext(CSV)[0]                                                             #Splits into [filename, extension]
-    store.save(f"processed/{stem}_features.parquet", X)
-    store.save(f"processed/{stem}_labels.parquet", y)
-    print(f"saved to data/processed/{stem}_*.parquet")
+        if store.exists(feat_key) and store.exists(label_key):                                  #the output files are the cache — skip CSVs already processed
+            print(f"skip {stem} (already processed)")
+            continue
+
+        X, y = process_one(path)
+        store.save(feat_key, X)
+        store.save(label_key, y)
+        print(f"processed {stem}: features {X.shape}, labels {y.shape}")

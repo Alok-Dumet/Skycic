@@ -5,9 +5,9 @@ import pandas as pd
 
                                                                                                         #all keys resolve under the repo's data/ tree
 STORE_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
-def _path(key):
+def _path(key):                                                                                         #returns an absolute path to specified path and reject keys that escape the data directory
     full = os.path.normpath(os.path.join(STORE_DIR, key))
-    if not full.startswith(STORE_DIR + os.sep):                                                         #reject keys that escape the data/ tree (protection in case "../secrets")
+    if not full.startswith(STORE_DIR + os.sep):
         raise ValueError(f"key escapes storage root: {key}")
     os.makedirs(os.path.dirname(full), exist_ok=True)
     return full

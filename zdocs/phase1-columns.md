@@ -1,14 +1,4 @@
-# Phase 1 columns
-
-The subset of BTS columns we actually pull for Phase 1 — the working feature set,
-distilled from the full menu in `bts-columns.md` per the feature strategy in `plan.md`.
-Governing rule: **only columns knowable *before* the flight departs** may be features.
-
-Column names below are the **exact headers in the CSV download** (BTS snake_case, e.g.
-`ARR_DELAY_NEW`), which differ from the display names in the BTS picker / `bts-columns.md`
-(e.g. `ArrDelayMinutes`). Use these CSV names in `feature_engineering.py`.
-
-**Picker → CSV name gotchas** (check the *left* name in the BTS picker, get the *right* name in the file):
+## Picker → CSV name differences
 - `Operating_Airline` → `OP_UNIQUE_CARRIER` (the "Unique Carrier Code" — the carrier, e.g. AA/DL/UA)
 - `ArrDelayMinutes` → `ARR_DELAY_NEW` (early = 0). **Not** `ArrDelay` → `ARR_DELAY`, which is signed.
 - `ArrDel15` → `ARR_DEL15`
@@ -31,18 +21,6 @@ Column names below are the **exact headers in the CSV download** (BTS snake_case
 | DISTANCE_GROUP | Distance interval (250-mile bins) | route length (binned) |
 | CRS_ELAPSED_TIME | Scheduled elapsed time, minutes | route length |
 
-> `FL_DATE` (flight date) is not pulled yet — it's needed later for the derived congestion
-> features, so **re-download with it checked before building them.**
-
-**Derived (computed, not pulled):**
-| Column | Description |
-|---|---|
-| OriginDepVolume | Count of other flights scheduled at the origin in the same hourly block that date |
-| DestArrVolume | Count of other flights scheduled at the dest in the same hourly block that date |
-
-Both are leak-free (built from scheduled fields only). Kept behind a toggle and measured —
-the categoricals already encode *average* congestion; these add only *day-specific deviation*.
-
 ## Labels (target side only — never features)
 | CSV column | Description | Target |
 |---|---|---|
@@ -55,11 +33,8 @@ the categoricals already encode *average* congestion; these add only *day-specif
 | CANCELLED | Cancelled indicator (1=yes) — drop these rows (labels NULL) |
 | DIVERTED | Diverted indicator (1=yes) — drop these rows (labels NULL) |
 
-## Not pulled
-Everything else in the CSV. In particular:
-- **Leakage** — actual times/delays (`DEP_TIME`, `ARR_TIME`, `DEP_DELAY`, `ARR_DELAY`,
-  `DEP_DELAY_NEW`, `DEP_DEL15`), `TAXI_OUT`/`TAXI_IN`, `WHEELS_OFF`/`WHEELS_ON`, `AIR_TIME`,
-  `ACTUAL_ELAPSED_TIME`, the five cause-of-delay columns, all `DIV_*`.
-- **Redundant/administrative** — `*_AIRPORT_ID`/`*_AIRPORT_SEQ_ID`/`*_CITY_MARKET_ID`/`*_WAC`/
-  `*_STATE_FIPS` ID variants (keep plain `ORIGIN`/`DEST`), marketing-carrier duplicates,
-  `TAIL_NUM`, `DUP`, `FLIGHTS`.
+## Derived (computed, not pulled)
+| Column | Description |
+|---|---|
+| OriginDepVolume | Count of other flights scheduled at the origin in the same hourly block that date |
+| DestArrVolume | Count of other flights scheduled at the dest in the same hourly block that date |

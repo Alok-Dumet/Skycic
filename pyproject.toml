@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skycic"
+version = "0.1.0"
+description = "Flight delay prediction — data engineering + ML + DevOps portfolio project"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[tool.setuptools]
+py-modules = ["store", "bts_loader", "feature_engineering"]
+packages = ["ml"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }

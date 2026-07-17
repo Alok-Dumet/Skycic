@@ -6,6 +6,7 @@ numpy
 scikit-learn
 xgboost
 matplotlib
+seaborn
 
 # Serving
 fastapi

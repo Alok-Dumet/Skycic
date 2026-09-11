@@ -12,7 +12,7 @@ The `ml/` directory contains a collection of Jupyter notebooks used to evaluate 
 
 ### Experiment Goals
 
-The experiment was designed to see if a model could pick up a pattern in official flight records that could indicate whether a flight would be delayed or not
+The experiment was designed to see if a model could pick up a pattern in official flight records that could indicate whether a flight would be delayed or not.
 
 ### Results
 
